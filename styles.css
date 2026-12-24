@@ -413,13 +413,15 @@ code {
   box-shadow: var(--shadow-sm);
 }
 .op-card-wide { grid-column: span 2; }
-.op-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.op-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.op-head code { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
 .op-chip {
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
+  flex-shrink: 0;
 }
 .chip-amber { background: var(--amber-bg); color: var(--amber); }
 .chip-blue { background: #DBEAFE; color: #1D4ED8; }
