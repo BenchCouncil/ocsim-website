@@ -132,7 +132,7 @@
             在乱序处理器中，分支预测、前端取指译码、乱序后端与多级缓存相互制约，部件之间的性能影响高度耦合。传统的 <strong>Top-Down / CPI Stack</strong> 等静态剖析方法在单一基线上按停顿周期占比做分解，本质上刻画的是观测指标之间的<em>相关性</em>而非<em>因果性</em>：当流水线中存在混杂部件或双向背压时，周期占比高的位置未必是真正的根因，直接据此归因容易出现偏差；而常规<strong>单因素对照（OFAT）</strong>仅给出全局 IPC/CPI 差值，难以区分“部件本身收益有限”与“收益被其他瓶颈掩盖”，也容易因未严格约束其余部件状态而引入隐性混杂。
           </p>
           <p data-i18n-html="abstract.p2">
-            针对上述问题，我们构建了基于 gem5 的对象因果仿真框架 <strong>OCSim</strong>。OCSim 将处理器建模为层次化对象因果图（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统观测指标（AO），借助 SHA-256 配置指纹严格锁定所有活跃 COs 与实验条件（EC），并通过五类因果算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）生成受控的对照与隔离实验。在 SPEC CPU2017 <code>523.xalancbmk_r</code> 全 18 个 SimPoint 切片实测中，OCSim 有效排除了 L1D MSHR 争用带来的混杂干扰，将分支预测器的直接周期收益与下游缓存瓶颈效应准确剥离。
+            针对上述问题，我们构建了基于 gem5 的对象因果仿真框架 <strong>OCSim</strong>。OCSim 将处理器建模为层次化对象因果图（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统观测指标（AO），严格锁定所有活跃 COs 与实验条件（EC），并通过五类因果算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）生成受控的对照与隔离实验。在 SPEC CPU2017 <code>523.xalancbmk_r</code> 全 18 个 SimPoint 切片实测中，OCSim 有效排除了 L1D MSHR 争用带来的混杂干扰，将分支预测器的直接周期收益与下游缓存瓶颈效应准确剥离。
           </p>
         </div>
 
@@ -160,7 +160,7 @@
             <h3 data-i18n="cmp.c3Title">对象因果仿真（OCM）</h3>
             <ul>
               <li data-i18n="cmp.c3Li1">显式 L0–L3 层次化因果图，清晰界定评价对象（EO）与混杂对象（COs）。</li>
-              <li data-i18n="cmp.c3Li2">按 SHA-256 自动锁定全部活跃 COs 与实验条件（EC），消除隐性混杂。</li>
+              <li data-i18n="cmp.c3Li2">自动锁定全部活跃 COs 与实验条件（EC），消除隐性混杂。</li>
               <li data-i18n-html="cmp.c3Li3">结合 <code>ist(C)</code> 受控隔离算子分离直接效应与间接瓶颈，归因更准确。</li>
             </ul>
           </article>
@@ -277,7 +277,7 @@
             <h3 data-i18n="arch.l2Title">运行时与切片对齐引擎</h3>
             <p class="arch-pkg"><code>ocm.exec</code> · <code>ocm.runtime</code> · <code>ocm.analysis</code></p>
             <ul>
-              <li data-i18n-html="arch.l2Li1">内容寻址的 <code>ResultStore</code>，按 SHA-256 指纹自动去重与断点续跑。</li>
+              <li data-i18n-html="arch.l2Li1">内容寻址的 <code>ResultStore</code>，按配置指纹自动去重与断点续跑。</li>
               <li data-i18n-html="arch.l2Li2">隔离检查点工作目录安全边界、强制 <code>nice -n 10</code> 优先级与安全进程组终止。</li>
               <li data-i18n="arch.l2Li3">严格同切片交集对齐与完整性元数据，杜绝错位切片直接对比。</li>
             </ul>
