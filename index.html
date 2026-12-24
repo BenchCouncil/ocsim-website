@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation</title>
-  <meta name="description" content="OCSim：面向处理器微架构评价的对象因果仿真框架——显式层次化因果图、OCM 形式化算子、自动化混杂对象锁定与 gem5 交互式工作台。" />
+  <title>OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture</title>
+  <meta name="description" content="OCSim：面向处理器微架构的对象因果仿真框架——显式层次化因果图、OCM 形式化算子、混杂对象控制与更准确的微架构因果归因。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -46,14 +46,12 @@
       </div>
 
       <h1 class="paper-title">
-        OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation
+        OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture
       </h1>
-      <p class="paper-subtitle" id="paper-subtitle" data-i18n="hero.subtitle">面向处理器微架构评价的对象因果仿真框架</p>
+      <p class="paper-subtitle" id="paper-subtitle" data-i18n="hero.subtitle">面向处理器微架构的对象因果仿真框架</p>
 
       <div class="authors">
-        <span class="author" data-i18n="hero.author">BenchCouncil 体系结构研究组</span>
-        <span class="sep">·</span>
-        <span class="affil" data-i18n="hero.affil">中国科学院计算技术研究所 / BenchCouncil</span>
+        <span class="affil" data-i18n="hero.affil">BenchCouncil / ICT</span>
       </div>
 
       <div class="cta-row">
@@ -74,7 +72,7 @@
       </div>
 
       <p class="tldr" data-i18n-html="hero.tldr">
-        <strong>一句话总结</strong> —— 现代乱序处理器内部充满紧密耦合的双向反馈环，改进单个微架构部件常会诱发下游队列或 MSHR 背压。<strong>OCSim</strong> 将微架构评价形式化为基于 gem5 的<em>对象因果模型（OCM）</em>，融合层次化因果图、五大算子代数（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）、SHA-256 混杂对象自动锁定与交互式可视化工作台。
+        <strong>核心思路</strong> —— Top-Down、CPI Stack 等传统剖析方法基于单基线相关性分解，在高度耦合的乱序处理器中容易受混杂因素干扰而导致归因偏差。<strong>OCSim</strong> 在 gem5 上引入<em>对象因果模型（OCM）</em>，通过层次化因果图、五大干预算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）与混杂对象锁定，把直接性能贡献与下游瓶颈效应清晰剥离，实现更准确的微架构归因分析。
       </p>
     </div>
   </header>
@@ -126,44 +124,44 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow" data-i18n="abstract.eyebrow">02 · 摘要与研究动机</span>
-          <h2 data-i18n="abstract.title">为什么传统评价方法难以刻画因果背压</h2>
+          <h2 data-i18n="abstract.title">为什么传统微架构分析容易产生混杂与归因偏差</h2>
         </div>
 
         <div class="abstract-card">
           <p data-i18n-html="abstract.p1">
-            由于分支预测、取指译码前端、乱序执行后端与多级缓存之间存在密集的双向耦合反馈，在乱序处理器中准确评价单个微架构部件的真实收益极具挑战。传统的<strong>单因素控制变量法（OFAT）</strong>仅报告端到端 IPC/CPI 变化，无法区分“部件本身收益有限”还是“收益被下游资源饱和所遮蔽”；而单基线的 <strong>Top-Down / CPI Stack</strong> 分解只能静态切分原系统的停顿周期，无法预测施加干预后双向背压如何重新分布。
+            在乱序处理器中，分支预测、前端取指译码、乱序后端与多级缓存相互制约，部件之间的性能影响高度耦合。传统的 <strong>Top-Down / CPI Stack</strong> 等静态剖析方法在单一基线上按停顿周期占比做分解，本质上刻画的是观测指标之间的<em>相关性</em>而非<em>因果性</em>：当流水线中存在混杂部件或双向背压时，周期占比高的位置未必是真正的根因，直接据此归因容易出现偏差；而常规<strong>单因素对照（OFAT）</strong>仅给出全局 IPC/CPI 差值，难以区分“部件本身收益有限”与“收益被其他瓶颈掩盖”，也容易因未严格约束其余部件状态而引入隐性混杂。
           </p>
           <p data-i18n-html="abstract.p2">
-            为此，我们提出基于 gem5 的对象因果仿真框架 <strong>OCSim</strong>。OCSim 将处理器建模为层次化有向因果图（L0–L3），通过 SHA-256 配置指纹自动锁定所有活跃的<em>混杂对象（COs）</em>，并借助五大算子代数（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）自动派生受控反事实与隔离实验。在 SPEC CPU2017 <code>523.xalancbmk_r</code> 完整 18 个 SimPoint 切片实测中，OCSim 清晰剥离了分支预测收益与 L1D MSHR 背压效应，揭示了为何每千条指令 BPU 绝对周期节省几乎恒定、全局 wCPI 却出现显著差异。
+            针对上述问题，我们构建了基于 gem5 的对象因果仿真框架 <strong>OCSim</strong>。OCSim 将处理器建模为层次化对象因果图（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统观测指标（AO），借助 SHA-256 配置指纹严格锁定所有活跃 COs 与实验条件（EC），并通过五类因果算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）生成受控的对照与隔离实验。在 SPEC CPU2017 <code>523.xalancbmk_r</code> 全 18 个 SimPoint 切片实测中，OCSim 有效排除了 L1D MSHR 争用带来的混杂干扰，将分支预测器的直接周期收益与下游缓存瓶颈效应准确剥离。
           </p>
         </div>
 
         <div class="compare-grid">
           <article class="compare-card">
             <div class="card-tag tag-muted" data-i18n="cmp.c1Tag">传统方法 1</div>
-            <h3 data-i18n="cmp.c1Title">控制变量法（OFAT）</h3>
+            <h3 data-i18n="cmp.c1Title">Top-Down / CPI Stack 静态剖析</h3>
             <ul>
-              <li data-i18n="cmp.c1Li1">仅报告全局 IPC / CPI 总变化量。</li>
-              <li data-i18n="cmp.c1Li2">无法区分部件设计收益不足与下游瓶颈遮蔽。</li>
-              <li data-i18n="cmp.c1Li3">手写实验脚本易引入隐性混杂漂移。</li>
+              <li data-i18n="cmp.c1Li1">基于单一基线的停顿周期占比做相关性分解，缺乏因果干预语义。</li>
+              <li data-i18n="cmp.c1Li2">容易受下游混杂部件与双向反馈干扰，导致瓶颈误判或归因偏差。</li>
+              <li data-i18n="cmp.c1Li3">难以解释改动部件后出现的反常指标波动（如 MSHR 阻塞反而上升）。</li>
             </ul>
           </article>
           <article class="compare-card">
             <div class="card-tag tag-muted" data-i18n="cmp.c2Tag">传统方法 2</div>
-            <h3 data-i18n="cmp.c2Title">静态 CPI Stack / Top-Down</h3>
+            <h3 data-i18n="cmp.c2Title">常规单因素对照（OFAT）</h3>
             <ul>
-              <li data-i18n="cmp.c2Li1">仅在单一未改动基线上静态拆解停顿周期。</li>
-              <li data-i18n="cmp.c2Li2">缺少双向反馈环上的显式干预语义。</li>
-              <li data-i18n="cmp.c2Li3">无法预判干预后的背压反转（如 MSHR 与 IQ 阻塞激增）。</li>
+              <li data-i18n="cmp.c2Li1">仅输出端到端 IPC / CPI 差值，无法拆解内部因果传递路径。</li>
+              <li data-i18n="cmp.c2Li2">难以分辨部件真实潜力与下游资源饱和造成的收益遮蔽。</li>
+              <li data-i18n="cmp.c2Li3">缺少自动化的混杂对象锁定，手工脚本易引入隐性配置漂移。</li>
             </ul>
           </article>
           <article class="compare-card compare-card-highlight">
             <div class="card-tag tag-accent" data-i18n="cmp.c3Tag">本文方法 · OCSim</div>
             <h3 data-i18n="cmp.c3Title">对象因果仿真（OCM）</h3>
             <ul>
-              <li data-i18n="cmp.c3Li1">显式 L0–L3 层次化因果图，前向数据流与反向背压箭头清晰分离。</li>
-              <li data-i18n="cmp.c3Li2">自动按 SHA-256 锁定全部活跃混杂对象（COs）与评价条件（EC）。</li>
-              <li data-i18n-html="cmp.c3Li3">通过 <code>ist(C)</code> 隔离算子清晰剥离直接收益与下游瓶颈遮蔽效应。</li>
+              <li data-i18n="cmp.c3Li1">显式 L0–L3 层次化因果图，清晰界定评价对象（EO）与混杂对象（COs）。</li>
+              <li data-i18n="cmp.c3Li2">按 SHA-256 自动锁定全部活跃 COs 与实验条件（EC），消除隐性混杂。</li>
+              <li data-i18n-html="cmp.c3Li3">结合 <code>ist(C)</code> 受控隔离算子分离直接效应与间接瓶颈，归因更准确。</li>
             </ul>
           </article>
         </div>
@@ -433,8 +431,8 @@ ocm-gui --host 0.0.0.0 --port 8765 \
             <button class="copy-btn" data-copy-target="bibtex-code" data-i18n="bib.copy">复制 BibTeX</button>
           </div>
           <pre id="bibtex-code"><code>@misc{ocsim2026,
-  title     = {OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation},
-  author    = {BenchCouncil Architecture Group},
+  title     = {OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture},
+  author    = {BenchCouncil / ICT},
   year      = {2026},
   howpublished = {\url{https://github.com/BenchCouncil/ocm-framework}},
   note      = {Open-source object-causal simulation framework for gem5}

@@ -2,7 +2,7 @@
 
 Static academic project website for:
 
-> **OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation**
+> **OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture**
 
 ## Adding the Demo Video
 
