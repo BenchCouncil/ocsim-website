@@ -25,13 +25,13 @@
         <span>OCSim</span>
       </a>
       <div class="nav-links">
-        <a href="#demo" data-i18n="nav.demo">演示视频</a>
         <a href="#abstract" data-i18n="nav.abstract">研究动机</a>
         <a href="#interactive-graph" data-i18n="nav.graph">因果图</a>
         <a href="#operators" data-i18n="nav.operators">算子代数</a>
         <a href="#architecture" data-i18n="nav.arch">系统架构</a>
         <a href="#results" data-i18n="nav.results">实证案例</a>
         <a href="#bibtex" data-i18n="nav.bibtex">引用</a>
+        <a href="#demo" data-i18n="nav.demo">演示视频</a>
         <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
       </div>
     </div>
@@ -78,52 +78,11 @@
   </header>
 
   <main>
-    <!-- Demo Video Section -->
-    <section id="demo" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="demo.eyebrow">01 · 功能演示</span>
-          <h2 data-i18n="demo.title">交互式工作台与演示视频</h2>
-          <p class="section-sub" data-i18n="demo.sub">
-            从拖拽层次化 O3CPU 与缓存因果图，到编排多切片 SimPoint gem5 实验与实时因果归因。
-          </p>
-        </div>
-
-        <div class="video-shell" id="video-shell">
-          <!-- Automatically activates when assets/demo.mp4 is placed in the repository -->
-          <video id="demo-video" class="demo-video" controls playsinline preload="metadata" poster="assets/studio-light.png" hidden>
-            <source src="assets/demo.mp4" type="video/mp4" />
-          </video>
-
-          <!-- Clean Coming-Soon Stage (shown until assets/demo.mp4 is added) -->
-          <div id="video-placeholder" class="video-placeholder">
-            <img src="assets/studio-light.png" alt="OCSim gem5 Studio Preview" class="video-poster-img" />
-            <div class="video-overlay">
-              <div class="play-badge" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <div class="video-status-pill" data-i18n="demo.status">演示视频 · 录制准备中</div>
-              <h3 data-i18n="demo.cardTitle">OCSim 端到端流程演示</h3>
-              <p data-i18n="demo.cardDesc">
-                即将上线完整配音演示视频，涵盖 L0–L3 因果图逐层下钻、声明式约束一键修复、SimPoint 切片权重筛选与 gem5 实时运行归因。
-              </p>
-              <div class="chapter-pills">
-                <span data-i18n="demo.ch1">00:00 · L0–L3 因果图</span>
-                <span data-i18n="demo.ch2">00:35 · OCM 算子与约束</span>
-                <span data-i18n="demo.ch3">01:10 · SimPoint 切片选择</span>
-                <span data-i18n="demo.ch4">01:45 · gem5 实时归因</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Abstract & Motivation -->
-    <section id="abstract" class="section section-tinted">
+    <section id="abstract" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="abstract.eyebrow">02 · 摘要与研究动机</span>
+          <span class="eyebrow" data-i18n="abstract.eyebrow">01 · 摘要与研究动机</span>
           <h2 data-i18n="abstract.title">为什么传统微架构分析容易产生混杂与归因偏差</h2>
         </div>
 
@@ -169,10 +128,10 @@
     </section>
 
     <!-- Interactive Causal Graph Demo -->
-    <section id="interactive-graph" class="section">
+    <section id="interactive-graph" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="graph.eyebrow">03 · 交互体验</span>
+          <span class="eyebrow" data-i18n="graph.eyebrow">02 · 交互体验</span>
           <h2 data-i18n="graph.title">层次化对象因果图（L0 → L3）</h2>
           <p class="section-sub" data-i18n-html="graph.sub">
             点击任意模块上的展开/收起徽章（<code>▸</code> / <code>▾</code>）或下方预设，即可从系统粗粒度视图（L1）逐层下钻到 O3CPU 流水级（L2）与缓存/BPU 子对象（L3）。所有双向因果关系均拆分为独立单向箭头。
@@ -204,10 +163,10 @@
     </section>
 
     <!-- Formal Operator Algebra & Constraints -->
-    <section id="operators" class="section section-tinted">
+    <section id="operators" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="ops.eyebrow">04 · 形式化模型</span>
+          <span class="eyebrow" data-i18n="ops.eyebrow">03 · 形式化模型</span>
           <h2 data-i18n="ops.title">OCM 算子代数与声明式约束原语</h2>
           <p class="section-sub" data-i18n="ops.sub">
             OCSim 中的每一项微架构实验都表示为处理器对象目录上可组合、经合法性校验的算子干预。
@@ -250,10 +209,10 @@
     </section>
 
     <!-- Three-Layer Architecture -->
-    <section id="architecture" class="section">
+    <section id="architecture" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="arch.eyebrow">05 · 系统设计</span>
+          <span class="eyebrow" data-i18n="arch.eyebrow">04 · 系统设计</span>
           <h2 data-i18n="arch.title">三层解耦系统架构</h2>
           <p class="section-sub" data-i18n="arch.sub">
             清晰的单向依赖让因果代数与具体仿真器解耦，同时保证 gem5 执行结果的严格可复现与可核验。
@@ -298,10 +257,10 @@
     </section>
 
     <!-- Real Case Study Results -->
-    <section id="results" class="section section-tinted">
+    <section id="results" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="res.eyebrow">06 · 实证案例</span>
+          <span class="eyebrow" data-i18n="res.eyebrow">05 · 实证案例</span>
           <h2 data-i18n-html="res.title">SPEC CPU2017 <code>523.xalancbmk_r</code>（全 18 个 SimPoint 切片）</h2>
           <p class="section-sub" data-i18n-html="res.sub">
             下表全部数据来自已核验的 gem5 O3CPU（<code>skylake5120t</code> 基线，每切片 50M 预热 + 100M 测量）SimPoint 加权实测，在 OCM 隔离条件下对比 <code>TournamentBP</code> 与 <code>TAGE_SC_L_64KB</code>。
@@ -376,10 +335,10 @@
     </section>
 
     <!-- Studio Gallery & Quick Start -->
-    <section id="studio" class="section">
+    <section id="studio" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="studio.eyebrow">07 · 可视化工作台</span>
+          <span class="eyebrow" data-i18n="studio.eyebrow">06 · 可视化工作台</span>
           <h2 data-i18n="studio.title">OCSim gem5 Studio 与快速开始</h2>
           <p class="section-sub" data-i18n-html="studio.sub">
             零外部前端依赖的 Web 工作台，作为 <code>ocm-framework</code> 的可选 <code>[gui]</code> 扩展打包发布。
@@ -418,10 +377,10 @@ ocm-gui --host 0.0.0.0 --port 8765 \
     </section>
 
     <!-- BibTeX Section -->
-    <section id="bibtex" class="section section-tinted">
+    <section id="bibtex" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="bib.eyebrow">08 · 论文引用</span>
+          <span class="eyebrow" data-i18n="bib.eyebrow">07 · 论文引用</span>
           <h2>BibTeX</h2>
         </div>
 
@@ -437,6 +396,47 @@ ocm-gui --host 0.0.0.0 --port 8765 \
   howpublished = {\url{https://github.com/BenchCouncil/ocm-framework}},
   note      = {Open-source object-causal simulation framework for gem5}
 }</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Video Section -->
+    <section id="demo" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="demo.eyebrow">08 · 功能演示</span>
+          <h2 data-i18n="demo.title">交互式工作台与演示视频</h2>
+          <p class="section-sub" data-i18n="demo.sub">
+            从拖拽层次化 O3CPU 与缓存因果图，到编排多切片 SimPoint gem5 实验与实时因果归因。
+          </p>
+        </div>
+
+        <div class="video-shell" id="video-shell">
+          <!-- Automatically activates when assets/demo.mp4 is placed in the repository -->
+          <video id="demo-video" class="demo-video" controls playsinline preload="metadata" poster="assets/studio-light.png" hidden>
+            <source src="assets/demo.mp4" type="video/mp4" />
+          </video>
+
+          <!-- Clean Coming-Soon Stage (shown until assets/demo.mp4 is added) -->
+          <div id="video-placeholder" class="video-placeholder">
+            <img src="assets/studio-light.png" alt="OCSim gem5 Studio Preview" class="video-poster-img" />
+            <div class="video-overlay">
+              <div class="play-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <div class="video-status-pill" data-i18n="demo.status">演示视频 · 录制准备中</div>
+              <h3 data-i18n="demo.cardTitle">OCSim 端到端流程演示</h3>
+              <p data-i18n="demo.cardDesc">
+                即将上线完整配音演示视频，涵盖 L0–L3 因果图逐层下钻、声明式约束一键修复、SimPoint 切片权重筛选与 gem5 实时运行归因。
+              </p>
+              <div class="chapter-pills">
+                <span data-i18n="demo.ch1">00:00 · L0–L3 因果图</span>
+                <span data-i18n="demo.ch2">00:35 · OCM 算子与约束</span>
+                <span data-i18n="demo.ch3">01:10 · SimPoint 切片选择</span>
+                <span data-i18n="demo.ch4">01:45 · gem5 实时归因</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
