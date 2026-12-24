@@ -1,6 +1,309 @@
-/* OCSim Website Interactive Causal Graph, Demo Video Auto-Detection & Copy Buttons */
+/* OCSim Website: Bilingual i18n (Chinese default + English toggle), Interactive Causal Graph, Demo Video & Copy */
 
 (() => {
+  /* 0. Bilingual i18n Dictionary (Default: zh) */
+  const I18N = {
+    zh: {
+      langAttr: 'zh-CN',
+      toggleBtn: 'EN',
+      copied: '已复制！',
+      foldBtn: '▾ 收起',
+      'nav.demo': '演示视频',
+      'nav.abstract': '研究动机',
+      'nav.graph': '因果图',
+      'nav.operators': '算子代数',
+      'nav.arch': '系统架构',
+      'nav.results': '实证案例',
+      'nav.bibtex': '引用',
+      'hero.pill': '开源研究框架 & gem5 交互式工作台 · MIT 开源协议',
+      'hero.subtitle': '面向处理器微架构评价的对象因果仿真框架',
+      'hero.author': 'BenchCouncil 体系结构研究组',
+      'hero.affil': '中国科学院计算技术研究所 / BenchCouncil',
+      'hero.ctaDemo': '观看演示',
+      'hero.ctaCode': '代码仓库 (GitHub)',
+      'hero.ctaGraph': '交互式因果图',
+      'hero.ctaBibtex': '引用 / BibTeX',
+      'hero.tldr': '<strong>一句话总结</strong> —— 现代乱序处理器内部充满紧密耦合的双向反馈环，改进单个微架构部件常会诱发下游队列或 MSHR 背压。<strong>OCSim</strong> 将微架构评价形式化为基于 gem5 的<em>对象因果模型（OCM）</em>，融合层次化因果图、五大算子代数（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）、SHA-256 混杂对象自动锁定与交互式可视化工作台。',
+      'demo.eyebrow': '01 · 功能演示',
+      'demo.title': '交互式工作台与演示视频',
+      'demo.sub': '从拖拽层次化 O3CPU 与缓存因果图，到编排多切片 SimPoint gem5 实验与实时因果归因。',
+      'demo.status': '演示视频 · 录制准备中',
+      'demo.cardTitle': 'OCSim 端到端流程演示',
+      'demo.cardDesc': '即将上线完整配音演示视频，涵盖 L0–L3 因果图逐层下钻、声明式约束一键修复、SimPoint 切片权重筛选与 gem5 实时运行归因。',
+      'demo.ch1': '00:00 · L0–L3 因果图',
+      'demo.ch2': '00:35 · OCM 算子与约束',
+      'demo.ch3': '01:10 · SimPoint 切片选择',
+      'demo.ch4': '01:45 · gem5 实时归因',
+      'abstract.eyebrow': '02 · 摘要与研究动机',
+      'abstract.title': '为什么传统评价方法难以刻画因果背压',
+      'abstract.p1': '由于分支预测、取指译码前端、乱序执行后端与多级缓存之间存在密集的双向耦合反馈，在乱序处理器中准确评价单个微架构部件的真实收益极具挑战。传统的<strong>单因素控制变量法（OFAT）</strong>仅报告端到端 IPC/CPI 变化，无法区分“部件本身收益有限”还是“收益被下游资源饱和所遮蔽”；而单基线的 <strong>Top-Down / CPI Stack</strong> 分解只能静态切分原系统的停顿周期，无法预测施加干预后双向背压如何重新分布。',
+      'abstract.p2': '为此，我们提出基于 gem5 的对象因果仿真框架 <strong>OCSim</strong>。OCSim 将处理器建模为层次化有向因果图（L0–L3），通过 SHA-256 配置指纹自动锁定所有活跃的<em>混杂对象（COs）</em>，并借助五大算子代数（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）自动派生受控反事实与隔离实验。在 SPEC CPU2017 <code>523.xalancbmk_r</code> 完整 18 个 SimPoint 切片实测中，OCSim 清晰剥离了分支预测收益与 L1D MSHR 背压效应，揭示了为何每千条指令 BPU 绝对周期节省几乎恒定、全局 wCPI 却出现显著差异。',
+      'cmp.c1Tag': '传统方法 1',
+      'cmp.c1Title': '控制变量法（OFAT）',
+      'cmp.c1Li1': '仅报告全局 IPC / CPI 总变化量。',
+      'cmp.c1Li2': '无法区分部件设计收益不足与下游瓶颈遮蔽。',
+      'cmp.c1Li3': '手写实验脚本易引入隐性混杂漂移。',
+      'cmp.c2Tag': '传统方法 2',
+      'cmp.c2Title': '静态 CPI Stack / Top-Down',
+      'cmp.c2Li1': '仅在单一未改动基线上静态拆解停顿周期。',
+      'cmp.c2Li2': '缺少双向反馈环上的显式干预语义。',
+      'cmp.c2Li3': '无法预判干预后的背压反转（如 MSHR 与 IQ 阻塞激增）。',
+      'cmp.c3Tag': '本文方法 · OCSim',
+      'cmp.c3Title': '对象因果仿真（OCM）',
+      'cmp.c3Li1': '显式 L0–L3 层次化因果图，前向数据流与反向背压箭头清晰分离。',
+      'cmp.c3Li2': '自动按 SHA-256 锁定全部活跃混杂对象（COs）与评价条件（EC）。',
+      'cmp.c3Li3': '通过 <code>ist(C)</code> 隔离算子清晰剥离直接收益与下游瓶颈遮蔽效应。',
+      'graph.eyebrow': '03 · 交互体验',
+      'graph.title': '层次化对象因果图（L0 → L3）',
+      'graph.sub': '点击任意模块上的展开/收起徽章（<code>▸</code> / <code>▾</code>）或下方预设，即可从系统粗粒度视图（L1）逐层下钻到 O3CPU 流水级（L2）与缓存/BPU 子对象（L3）。所有双向因果关系均拆分为独立单向箭头。',
+      'graph.pL1': 'L1 · 系统总览',
+      'graph.pL2': 'L2 · 处理器核与缓存',
+      'graph.pCpu': 'L2/L3 · 完整 O3 流水线',
+      'graph.pAll': 'L3 · 全部展开',
+      'graph.legEo': '评价对象 (EO)',
+      'graph.legCo': '混杂对象 (COs)',
+      'graph.legAo': '系统指标 (AO)',
+      'ops.eyebrow': '04 · 形式化模型',
+      'ops.title': 'OCM 算子代数与声明式约束原语',
+      'ops.sub': 'OCSim 中的每一项微架构实验都表示为处理器对象目录上可组合、经合法性校验的算子干预。',
+      'ops.repTitle': '替换实现',
+      'ops.repDesc': '替换对象的微架构实现槽位（例如 <code>TournamentBP → TAGE_SC_L_64KB</code>，或缓存替换/预取策略）。',
+      'ops.ctlTitle': '控制参数',
+      'ops.ctlDesc': '精确调节 29+ 项带类型校验的 O3CPU 流水线参数（Fetch/Decode/Rename/IQ/EX-WB/LSQ/ROB）与各级缓存几何参数。',
+      'ops.extTitle': '引入对象',
+      'ops.extDesc': '启用可选体系结构部件（如 L3 Cache 或硬件预取器），并动态重连因果图中的相关边。',
+      'ops.uextTitle': '移除对象',
+      'ops.uextDesc': '移除可选对象并自动级联清理子对象与重连旁路边（如移除 L3 后自动切换为 <code>L2 ⇄ DRAM</code> 直连）。',
+      'ops.istTitle': '隔离混杂瓶颈',
+      'ops.istDesc': '对疑似混杂对象 <code>C</code> 施加资源扩容或理想化隔离（如扩容 L1D 与 MSHR，或扩宽 ROB/IQ/LSQ），定量检验 EO 的直接性能收益是否被下游背压遮蔽或放大。',
+      'ops.conTitle': '声明式约束原语与一键修复',
+      'ops.conDesc': '在启动 gem5 前统一校验核心部件必需存在性（禁止 <code>uext</code> 必需流水级）、跨层共变依赖（Studio 支持一键补齐）、跨级参数硬件不变量与负载指令数边界。',
+      'arch.eyebrow': '05 · 系统设计',
+      'arch.title': '三层解耦系统架构',
+      'arch.sub': '清晰的单向依赖让因果代数与具体仿真器解耦，同时保证 gem5 执行结果的严格可复现与可核验。',
+      'arch.l1Num': '第 1 层',
+      'arch.l1Title': 'OCM 模型与算子代数',
+      'arch.l1Li1': '纯 Python 对象目录、强类型参数域、逻辑流水级子对象与合法性校验器。',
+      'arch.l1Li2': '声明式约束原语、显式按层次 EO 作用域与活跃 COs 因果图遍历。',
+      'arch.l1Li3': 'CLI、YAML 与 Web Studio 共用同一套实验配置构造与校验规则。',
+      'arch.l2Num': '第 2 层',
+      'arch.l2Title': '运行时与切片对齐引擎',
+      'arch.l2Li1': '内容寻址的 <code>ResultStore</code>，按 SHA-256 指纹自动去重与断点续跑。',
+      'arch.l2Li2': '隔离检查点工作目录安全边界、强制 <code>nice -n 10</code> 优先级与安全进程组终止。',
+      'arch.l2Li3': '严格同切片交集对齐与完整性元数据，杜绝错位切片直接对比。',
+      'arch.l3Num': '第 3 层',
+      'arch.l3Title': 'gem5 后端与可视化工作台',
+      'arch.l3Li1': '自适应 gem5 v23/v24/v26 降级生成与运行后 <code>config.json</code> 自动核验。',
+      'arch.l3Li2': '零依赖 ES Modules Web Studio，支持画布拖拽缩放、SimPoint Top-N 切片选择与重启任务恢复。',
+      'arch.l3Li3': '自动输出 SVG / Mermaid 因果路径图与 Markdown 归因报告。',
+      'res.eyebrow': '06 · 实证案例',
+      'res.title': 'SPEC CPU2017 <code>523.xalancbmk_r</code>（全 18 个 SimPoint 切片）',
+      'res.sub': '下表全部数据来自已核验的 gem5 O3CPU（<code>skylake5120t</code> 基线，每切片 50M 预热 + 100M 测量）SimPoint 加权实测，在 OCM 隔离条件下对比 <code>TournamentBP</code> 与 <code>TAGE_SC_L_64KB</code>。',
+      'res.thEnv': '硬件环境',
+      'res.thTour': 'TournamentBP wCPI',
+      'res.thTage': 'TAGE 64KB wCPI',
+      'res.thDelta': 'wCPI 变化',
+      'res.thSaved': '每千条指令省周期',
+      'res.thMiss': 'L1D 需求缺失 (M)',
+      'res.thMshr': 'L1D MSHR 阻塞',
+      'res.r1Env': '<strong>原系统</strong><br /><small>L1D 32 KiB / 10 MSHR</small>',
+      'res.r2Mshr': '14.0 → 61.1（较原基线 −98.9%）',
+      'res.i1Title': '条件分支误预测大幅下降',
+      'res.i1Desc': '将 TournamentBP 替换为 TAGE 64KB 后，条件分支误预测减少 65.7%，错误路径冲刷指令减少 58.6%，18 个切片全部取得加速。',
+      'res.i2Val': '36.2 周期',
+      'res.i2Title': '每千条指令 BPU 绝对收益高度恒定',
+      'res.i2Desc': '在原系统、<code>ist(L1D)</code> 与 <code>ist(Backend)</code> 三种环境下，BPU 绝对周期节省稳定在 36.32 / 36.17 / 35.98 周期/千条指令，证明其直接收益并未被后端队列遮蔽。',
+      'res.i3Title': '定位 L1D 为全局主导瓶颈',
+      'res.i3Desc': '仅施加 <code>ist(L1D)</code> 即可将基线 wCPI 降低 8.26%（L1D 需求缺失 −51.2%、MSHR 阻塞 −98.9%），清晰解释了原系统中分支提速后为何会反推 MSHR 争用激增 +94.2%。',
+      'studio.eyebrow': '07 · 可视化工作台',
+      'studio.title': 'OCSim gem5 Studio 与快速开始',
+      'studio.sub': '零外部前端依赖的 Web 工作台，作为 <code>ocm-framework</code> 的可选 <code>[gui]</code> 扩展打包发布。',
+      'studio.cap1': '<strong>浅色工作台主界面</strong> —— 支持双侧栏独立收起、按层次指定/取消 EO、L3 缺失自动重连（<code>L2 ⇄ DRAM</code>）与实时约束校验。',
+      'studio.cap2': '<strong>O3CPU 全流水级下钻</strong> —— 自适应包围盒容器覆盖 BPU（Cond/BTB/RAS）、Fetch/Decode 以及 5 级独立 O3 Backend 逻辑子对象（Rename/IQ/EX-WB/LSQ/ROB）。',
+      'studio.qsHead': '快速开始',
+      'common.copy': '复制',
+      'bib.eyebrow': '08 · 论文引用',
+      'bib.copy': '复制 BibTeX',
+      'footer.main': '<strong>OCSim</strong> · 基于 <a href="LICENSE">MIT 许可证</a> 开源 · 代码托管于 <a href="https://github.com/BenchCouncil/ocm-framework" target="_blank" rel="noopener">BenchCouncil/ocm-framework</a>。',
+      'footer.note': '纯静态学术项目主页 —— 放入 <code>assets/demo.mp4</code> 即可自动启用内嵌演示视频播放器。',
+      captions: {
+        l1: 'L1 系统总览：展示 Workload、O3CPU、Cache Hierarchy、DRAM 与系统指标（wCPI）之间的粗粒度因果拓扑。',
+        l2: 'L2 微架构视图：O3CPU 展开为 BPU（EO）、Fetch/Decode 与 O3 Backend；Cache 展开为 L1I、L1D、L2 与 L3。',
+        cpu: '完整 O3 流水线：下钻展示 Cond Pred / BTB / RAS、Fetch / Decode 以及 5 级后端逻辑子对象（Rename、Dispatch/IQ、Execute/WB、LSQ、ROB/Commit）。',
+        all: 'L3 全展开视图：完整呈现微架构因果图，包含 L2 Array、L2 Prefetcher（双向交互）与 L2 Replacement。',
+      },
+    },
+    en: {
+      langAttr: 'en',
+      toggleBtn: '中文',
+      copied: 'Copied!',
+      foldBtn: '▾ Fold',
+      'nav.demo': 'Demo',
+      'nav.abstract': 'Motivation',
+      'nav.graph': 'Causal Graph',
+      'nav.operators': 'Algebra',
+      'nav.arch': 'Architecture',
+      'nav.results': 'Case Study',
+      'nav.bibtex': 'BibTeX',
+      'hero.pill': 'Research Framework & Interactive gem5 Studio · Open Source (MIT)',
+      'hero.subtitle': '',
+      'hero.author': 'BenchCouncil Architecture Group',
+      'hero.affil': 'Institute of Computing Technology, CAS / BenchCouncil',
+      'hero.ctaDemo': 'Watch Demo',
+      'hero.ctaCode': 'Code (GitHub)',
+      'hero.ctaGraph': 'Interactive Causal Graph',
+      'hero.ctaBibtex': 'Cite / BibTeX',
+      'hero.tldr': '<strong>TL;DR</strong> — Modern out-of-order processors exhibit dense bidirectional feedback loops where improving one component often triggers downstream queue or MSHR backpressure. <strong>OCSim</strong> formalizes microarchitecture evaluation as an <em>Object-Causal Model (OCM)</em> over gem5, combining hierarchical causal graphs, algebraic intervention operators (<code>rep</code>, <code>ctl</code>, <code>ext</code>, <code>uext</code>, <code>ist</code>), SHA-256 confounding-object locking, and an interactive visual studio.',
+      'demo.eyebrow': '01 · Walkthrough',
+      'demo.title': 'Interactive Studio & Demo Video',
+      'demo.sub': 'From dragging hierarchical O3CPU & Cache causal graphs to orchestrating multi-slice SimPoint gem5 runs with real-time attribution.',
+      'demo.status': 'Demo Video · Recording in Progress',
+      'demo.cardTitle': 'OCSim End-to-End Walkthrough',
+      'demo.cardDesc': 'A narrated walkthrough of OCSim Studio (L0–L3 causal drill-down, declarative constraint quick-fixes, SimPoint slice weighting, and live gem5 execution) will be embedded here shortly.',
+      'demo.ch1': '00:00 · L0–L3 Causal Graph',
+      'demo.ch2': '00:35 · OCM Operators & Constraints',
+      'demo.ch3': '01:10 · SimPoint Slice Selection',
+      'demo.ch4': '01:45 · Live gem5 Attribution',
+      'abstract.eyebrow': '02 · Abstract & Motivation',
+      'abstract.title': 'Why Traditional Evaluation Misses Causal Backpressure',
+      'abstract.p1': 'Evaluating microarchitectural innovations in out-of-order processors is notoriously difficult due to tightly coupled, bidirectional interactions across branch prediction, front-end delivery, backend queues, and cache hierarchies. Conventional <strong>One-Factor-at-a-Time (OFAT)</strong> studies report end-to-end IPC deltas without revealing whether a component\'s true benefit is masked by downstream resource saturation. Conversely, single-baseline <strong>Top-Down / CPI Stack</strong> breakdowns decompose static stalls on the unmodified baseline and cannot predict how bidirectional backpressure shifts once an intervention is applied.',
+      'abstract.p2': 'We present <strong>OCSim</strong>, an object-causal simulation framework built on gem5. OCSim models the processor as a hierarchical directed causal graph (L0–L3), locks all active <em>Confounding Objects (COs)</em> via SHA-256 configuration fingerprints, and derives controlled counterfactual and isolation experiments through five algebraic operators (<code>rep</code>, <code>ctl</code>, <code>ext</code>, <code>uext</code>, <code>ist</code>). Across full 18-slice SPEC CPU2017 <code>523.xalancbmk_r</code> evaluations, OCSim separates branch-predictor savings from L1D MSHR backpressure and reveals why global CPI shifts even when per-1000-instruction BPU savings remain nearly invariant.',
+      'cmp.c1Tag': 'Conventional Method 1',
+      'cmp.c1Title': 'OFAT (Control-Variable)',
+      'cmp.c1Li1': 'Reports only aggregate IPC / CPI delta.',
+      'cmp.c1Li2': 'Cannot distinguish weak component design from downstream bottleneck masking.',
+      'cmp.c1Li3': 'Ad-hoc scripts risk silent confounding drift across runs.',
+      'cmp.c2Tag': 'Conventional Method 2',
+      'cmp.c2Title': 'Static CPI Stack / Top-Down',
+      'cmp.c2Li1': 'Decomposes stall cycles on a single baseline execution.',
+      'cmp.c2Li2': 'Lacks interventional semantics across bidirectional feedback loops.',
+      'cmp.c2Li3': 'Cannot predict post-intervention backpressure inversions (e.g., MSHR & IQ surges).',
+      'cmp.c3Tag': 'Our Approach · OCSim',
+      'cmp.c3Title': 'Object-Causal Simulation',
+      'cmp.c3Li1': 'Explicit L0–L3 causal graph with separated unidirectional forward & backpressure edges.',
+      'cmp.c3Li2': 'Automated SHA-256 locking of all active Confounding Objects (COs) and Evaluation Conditions (EC).',
+      'cmp.c3Li3': '<code>ist(C)</code> isolation operator cleanly decouples direct benefit from downstream masking.',
+      'graph.eyebrow': '03 · Interactive Explorer',
+      'graph.title': 'Hierarchical Object-Causal Graph (L0 → L3)',
+      'graph.sub': 'Click any module badge (<code>▸</code> / <code>▾</code>) or preset below to drill down from coarse system blocks (L1) to O3CPU pipeline stages (L2) and cache/BPU sub-objects (L3). Every bidirectional relationship is separated into distinct unidirectional arrows.',
+      'graph.pL1': 'L1 · System Overview',
+      'graph.pL2': 'L2 · Core & Caches',
+      'graph.pCpu': 'L2/L3 · Full O3 Pipeline',
+      'graph.pAll': 'L3 · Expand All',
+      'graph.legEo': 'Evaluation Object (EO)',
+      'graph.legCo': 'Confounding Objects (COs)',
+      'graph.legAo': 'System Metric (AO)',
+      'ops.eyebrow': '04 · Formal Model',
+      'ops.title': 'OCM Operator Algebra & Declarative Constraints',
+      'ops.sub': 'Every experiment in OCSim is expressed as a composable, legality-checked intervention over the processor object catalog.',
+      'ops.repTitle': 'Replace Implementation',
+      'ops.repDesc': 'Swaps an object\'s microarchitectural mechanism slot (e.g., <code>TournamentBP → TAGE_SC_L_64KB</code>, or cache replacement/prefetcher policies).',
+      'ops.ctlTitle': 'Control Parameters',
+      'ops.ctlDesc': 'Tunes typed numeric/enum knobs across 29+ O3CPU pipeline parameters (Fetch/Decode/Rename/IQ/EX-WB/LSQ/ROB) and cache geometry knobs.',
+      'ops.extTitle': 'Introduce Object',
+      'ops.extDesc': 'Instantiates optional architectural objects (such as L3 Cache or hardware prefetchers) and dynamically rewires causal edges.',
+      'ops.uextTitle': 'Remove Object',
+      'ops.uextDesc': 'Removes optional objects with automatic parent-child cascading and causal bypass (e.g., absent L3 automatically rewires <code>L2 ⇄ DRAM</code>).',
+      'ops.istTitle': 'Isolate Confounding Bottleneck',
+      'ops.istDesc': 'Temporarily relieves a suspected confounding object <code>C</code> (e.g., expanding L1D capacity & MSHRs, or widening ROB/IQ/LSQ) to measure whether an EO\'s direct performance benefit is amplified or masked by downstream backpressure.',
+      'ops.conTitle': 'Declarative Constraint Primitives & Quick-Fix',
+      'ops.conDesc': 'Enforces essential-component invariants (forbidding <code>uext</code> on core stages), cross-layer co-change rules with one-click quick-fixes, cross-stage hardware parameter invariants, and workload bounds before any gem5 process launches.',
+      'arch.eyebrow': '05 · System Design',
+      'arch.title': 'Three-Layer Decoupled Architecture',
+      'arch.sub': 'Clean unidirectional dependencies keep the causal algebra simulator-agnostic while guaranteeing verified execution on gem5.',
+      'arch.l1Num': 'Layer 1',
+      'arch.l1Title': 'OCM Model & Algebra',
+      'arch.l1Li1': 'Pure-Python object registry, typed knob domains, logical pipeline sub-objects, and legality checker.',
+      'arch.l1Li2': 'Declarative constraint primitives, hierarchical EO scoping, and active COs graph traversal.',
+      'arch.l1Li3': 'Unified config builder shared by CLI, YAML, and Web Studio.',
+      'arch.l2Num': 'Layer 2',
+      'arch.l2Title': 'Runtime & Alignment Engine',
+      'arch.l2Li1': 'Content-addressed <code>ResultStore</code> with SHA-256 COs/EC fingerprinting and resume.',
+      'arch.l2Li2': 'Isolated checkpoint workdir protection, mandatory <code>nice -n 10</code> priority, and clean process-group teardown.',
+      'arch.l2Li3': 'Strict common-slice SimPoint alignment preventing mismatched subset comparisons.',
+      'arch.l3Num': 'Layer 3',
+      'arch.l3Title': 'gem5 Backend & Visual Studio',
+      'arch.l3Li1': 'Version-adaptive gem5 v23/v24/v26 lowering with automated <code>config.json</code> post-run verification.',
+      'arch.l3Li2': 'Zero-dependency ES Modules Web Studio with drag/zoom canvas, SimPoint Top-N selector, and persisted job recovery.',
+      'arch.l3Li3': 'Automated SVG/Mermaid causal path and Markdown report generation.',
+      'res.eyebrow': '06 · Empirical Case Study',
+      'res.title': 'SPEC CPU2017 <code>523.xalancbmk_r</code> (Full 18 SimPoint Slices)',
+      'res.sub': 'All numbers below are SimPoint-weighted measurements from verified gem5 O3CPU (<code>skylake5120t</code>, 50M warmup + 100M measure per slice) runs comparing <code>TournamentBP</code> against <code>TAGE_SC_L_64KB</code> under OCM isolation.',
+      'res.thEnv': 'Hardware Environment',
+      'res.thTour': 'TournamentBP wCPI',
+      'res.thTage': 'TAGE 64KB wCPI',
+      'res.thDelta': 'wCPI Δ',
+      'res.thSaved': 'Saved cyc / 1k inst',
+      'res.thMiss': 'L1D Misses (M)',
+      'res.thMshr': 'L1D MSHR Blocked',
+      'res.r1Env': '<strong>Original System</strong><br /><small>L1D 32 KiB / 10 MSHR</small>',
+      'res.r2Mshr': '14.0 → 61.1 (−98.9% vs base)',
+      'res.i1Title': 'Conditional Branch Mispredictions',
+      'res.i1Desc': 'Replacing TournamentBP with TAGE 64KB cuts conditional mispredictions by 65.7% and squashed instructions by 58.6%, improving every single one of the 18 slices.',
+      'res.i2Val': '36.2 cyc',
+      'res.i2Title': 'Invariant BPU Savings per 1k Insts',
+      'res.i2Desc': 'Across Original, <code>ist(L1D)</code>, and <code>ist(Backend)</code>, absolute BPU savings stay tightly stable (36.32 vs. 36.17 vs. 35.98 cycles/kinst), proving BPU\'s direct contribution is not masked by backend queues.',
+      'res.i3Title': 'L1D Identified as Dominant Global Bottleneck',
+      'res.i3Desc': '<code>ist(L1D)</code> alone reduces baseline wCPI by 8.26% (L1D demand misses −51.2%, MSHR stalls −98.9%), explaining why faster branch delivery in the original system amplified MSHR contention by +94.2%.',
+      'studio.eyebrow': '07 · Visual Workbench',
+      'studio.title': 'OCSim gem5 Studio & Quick Start',
+      'studio.sub': 'Zero-dependency web studio packaged directly as an optional <code>[gui]</code> extra of <code>ocm-framework</code>.',
+      'studio.cap1': '<strong>Light Studio Workspace</strong> — Collapsible panels, hierarchical EO toggle, automatic L3-absent bypass (<code>L2 ⇄ DRAM</code>), and live constraint validation.',
+      'studio.cap2': '<strong>Full O3CPU Drill-Down</strong> — Auto-bounding-box containers spanning BPU (Cond/BTB/RAS), Fetch/Decode, and 5 independent O3 Backend logical sub-objects (Rename/IQ/EX-WB/LSQ/ROB).',
+      'studio.qsHead': 'Quick Start',
+      'common.copy': 'Copy',
+      'bib.eyebrow': '08 · Citation',
+      'bib.copy': 'Copy BibTeX',
+      'footer.main': '<strong>OCSim</strong> · Open-sourced under the <a href="LICENSE">MIT License</a> · Built on <a href="https://github.com/BenchCouncil/ocm-framework" target="_blank" rel="noopener">BenchCouncil/ocm-framework</a>.',
+      'footer.note': 'Static academic project page — drop <code>assets/demo.mp4</code> to enable the embedded walkthrough video player automatically.',
+      captions: {
+        l1: 'L1 Overview: Coarse causal topology across Workload, O3CPU, Cache Hierarchy, DRAM, and System Metric (wCPI).',
+        l2: 'L2 Microarchitecture: O3CPU expands into BPU (EO), Fetch/Decode, and O3 Backend; Cache Hierarchy expands into L1I, L1D, L2, and L3.',
+        cpu: 'Full O3 Pipeline: Drill-down into Cond Pred / BTB / RAS, Fetch / Decode, and 5-stage Backend logical sub-objects (Rename, Dispatch/IQ, Execute/WB, LSQ, ROB/Commit).',
+        all: 'L3 Complete View: Full microarchitectural causal graph including L2 Array, L2 Prefetcher (bidirectional), and L2 Replacement.',
+      },
+    },
+  };
+
+  let currentLang = 'zh';
+  try {
+    const saved = localStorage.getItem('ocsim_lang');
+    if (saved === 'en' || saved === 'zh') currentLang = saved;
+  } catch { /* ignore storage errors */ }
+
+  let activePreset = 'l2';
+
+  function applyLang(lang) {
+    currentLang = lang === 'en' ? 'en' : 'zh';
+    const dict = I18N[currentLang];
+    document.documentElement.lang = dict.langAttr;
+    try { localStorage.setItem('ocsim_lang', currentLang); } catch { /* ignore */ }
+
+    const toggleBtn = document.getElementById('lang-toggle');
+    if (toggleBtn) toggleBtn.textContent = dict.toggleBtn;
+
+    const sub = document.getElementById('paper-subtitle');
+    if (sub) sub.style.display = dict['hero.subtitle'] ? '' : 'none';
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.dataset.i18n;
+      if (dict[k] !== undefined) el.textContent = dict[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const k = el.dataset.i18nHtml;
+      if (dict[k] !== undefined) el.innerHTML = dict[k];
+    });
+
+    const cap = document.getElementById('graph-caption');
+    if (cap && dict.captions[activePreset]) cap.textContent = dict.captions[activePreset];
+    renderGraph();
+  }
+
+  const langBtn = document.getElementById('lang-toggle');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => applyLang(currentLang === 'zh' ? 'en' : 'zh'));
+  }
+
   /* 1. Auto-detect assets/demo.mp4 when added in the future */
   const videoEl = document.getElementById('demo-video');
   const placeholderEl = document.getElementById('video-placeholder');
@@ -26,9 +329,11 @@
       const text = el.innerText.trim();
       try {
         await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 1600);
+        const origKey = btn.dataset.i18n;
+        btn.textContent = I18N[currentLang].copied;
+        setTimeout(() => {
+          btn.textContent = origKey ? I18N[currentLang][origKey] : I18N[currentLang]['common.copy'];
+        }, 1600);
       } catch {
         const range = document.createRange();
         range.selectNodeContents(el);
@@ -41,12 +346,6 @@
 
   /* 3. Interactive L0-L3 Hierarchical Object-Causal Graph (Separated Bidirectional Arrows) */
   const state = { cpu: false, cache: false, bpu: false, fetch: false, backend: false, l2: false };
-  const CAPTIONS = {
-    l1: 'L1 Overview: Coarse causal topology across Workload, O3CPU, Cache Hierarchy, DRAM, and System Metric (wCPI).',
-    l2: 'L2 Microarchitecture: O3CPU expands into BPU (EO), Fetch/Decode, and O3 Backend; Cache Hierarchy expands into L1I, L1D, L2, and L3.',
-    cpu: 'Full O3 Pipeline: Drill-down into Cond Pred / BTB / RAS, Fetch / Decode, and 5-stage Backend (Rename, Dispatch/Issue, Execute/WB, LSQ, ROB/Commit).',
-    all: 'L3 Complete View: Full microarchitectural causal graph including L2 Array, L2 Prefetcher (bidirectional), and L2 Replacement.',
-  };
 
   function anchorPts(a, b) {
     const sx = a.x + a.w / 2, sy = a.y + a.h / 2;
@@ -72,6 +371,7 @@
   function renderGraph() {
     const stage = document.getElementById('causal-stage');
     if (!stage) return;
+    const foldLbl = I18N[currentLang].foldBtn;
 
     const nodes = {
       workload: { x: 22, y: 196, w: 132, h: 64, t: 'Workload', s: 'L0 · Input', f: '#F8FAFC', st: '#475569' },
@@ -186,7 +486,7 @@
         <rect x="${g.x}" y="${g.y}" width="${g.w}" height="24" rx="10" fill="${g.bar}" />
         <text x="${g.x + 12}" y="${g.y + 16}" font-size="12" font-weight="700" fill="${g.tc}">${g.t}</text>
         <rect x="${g.x + g.w - 58}" y="${g.y + 4}" width="50" height="16" rx="7" fill="#FFFFFF" stroke="${g.st}" stroke-width="1" />
-        <text x="${g.x + g.w - 33}" y="${g.y + 15.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${g.tc}">▾ Fold</text>
+        <text x="${g.x + g.w - 33}" y="${g.y + 12}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="${g.tc}">${foldLbl}</text>
       </g>`;
     });
 
@@ -230,7 +530,7 @@
         <text x="${n.x + n.w / 2}" y="${n.y + n.h * 0.76}" text-anchor="middle" font-size="11" fill="#475569">${n.s}</text>`;
       if (n.lbl) {
         svg += `<rect x="${n.x + n.w - 46}" y="${n.y + 5}" width="40" height="16" rx="7" fill="#FFFFFF" stroke="${n.st}" stroke-width="1" />
-          <text x="${n.x + n.w - 26}" y="${n.y + 16.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${n.st}">${n.lbl}</text>`;
+          <text x="${n.x + n.w - 26}" y="${n.y + 13}" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="${n.st}">${n.lbl}</text>`;
       }
       svg += `</g>`;
     });
@@ -240,6 +540,7 @@
   }
 
   function applyPreset(p) {
+    activePreset = p;
     if (p === 'l1') Object.assign(state, { cpu: false, cache: false, bpu: false, fetch: false, backend: false, l2: false });
     else if (p === 'l2') Object.assign(state, { cpu: true, cache: true, bpu: false, fetch: false, backend: false, l2: false });
     else if (p === 'cpu') Object.assign(state, { cpu: true, cache: true, bpu: true, fetch: true, backend: true, l2: false });
@@ -249,7 +550,7 @@
       b.classList.toggle('active', b.dataset.preset === p);
     });
     const cap = document.getElementById('graph-caption');
-    if (cap && CAPTIONS[p]) cap.textContent = CAPTIONS[p];
+    if (cap && I18N[currentLang].captions[p]) cap.textContent = I18N[currentLang].captions[p];
     renderGraph();
   }
 
@@ -272,4 +573,5 @@
   }
 
   applyPreset('l2');
+  applyLang(currentLang);
 })();
