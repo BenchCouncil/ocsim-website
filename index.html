@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation</title>
+  <meta name="description" content="OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation — explicit hierarchical causal graphs, formal OCM operators, automated COs locking, and gem5 Studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#1E40AF" />
+          <path d="M9 10L23 16L9 22Z" stroke="#FFFFFF" fill="none" stroke-width="1.8" />
+          <circle cx="9" cy="10" r="3" fill="#FFFFFF" />
+          <circle cx="9" cy="22" r="3" fill="#FFFFFF" />
+          <circle cx="23" cy="16" r="3.4" fill="#93C5FD" />
+        </svg>
+        <span>OCSim</span>
+      </a>
+      <div class="nav-links">
+        <a href="#demo">Demo</a>
+        <a href="#abstract">Motivation</a>
+        <a href="#interactive-graph">Causal Graph</a>
+        <a href="#operators">Algebra</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#results">Case Study</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="top" class="hero">
+    <div class="container hero-inner">
+      <div class="venue-pill">
+        <span class="dot"></span>
+        <span>Research Framework &amp; Interactive gem5 Studio · Open Source (MIT)</span>
+      </div>
+
+      <h1 class="paper-title">
+        OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation
+      </h1>
+
+      <div class="authors">
+        <span class="author">BenchCouncil Architecture Group</span>
+        <span class="sep">·</span>
+        <span class="affil">Institute of Computing Technology, CAS / BenchCouncil</span>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#demo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Watch Demo
+        </a>
+        <a class="btn btn-dark" href="https://github.com/BenchCouncil/ocm-framework" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          Code (GitHub)
+        </a>
+        <a class="btn btn-outline" href="#interactive-graph">
+          Interactive Causal Graph
+        </a>
+        <a class="btn btn-outline" href="#bibtex">
+          Cite / BibTeX
+        </a>
+      </div>
+
+      <p class="tldr">
+        <strong>TL;DR</strong> — Modern out-of-order processors exhibit dense bidirectional feedback loops where improving one component often triggers downstream queue or MSHR backpressure. <strong>OCSim</strong> formalizes microarchitecture evaluation as an <em>Object-Causal Model (OCM)</em> over gem5, combining hierarchical causal graphs, algebraic intervention operators (<code>rep</code>, <code>ctl</code>, <code>ext</code>, <code>uext</code>, <code>ist</code>), SHA-256 confounding-object locking, and an interactive visual studio.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Demo Video Section -->
+    <section id="demo" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">01 · Walkthrough</span>
+          <h2>Interactive Studio &amp; Demo Video</h2>
+          <p class="section-sub">
+            From dragging hierarchical O3CPU &amp; Cache causal graphs to orchestrating multi-slice SimPoint gem5 runs with real-time attribution.
+          </p>
+        </div>
+
+        <div class="video-shell" id="video-shell">
+          <!-- Automatically activates when assets/demo.mp4 is placed in the repository -->
+          <video id="demo-video" class="demo-video" controls playsinline preload="metadata" poster="assets/studio-light.png" hidden>
+            <source src="assets/demo.mp4" type="video/mp4" />
+          </video>
+
+          <!-- Clean Coming-Soon Stage (shown until assets/demo.mp4 is added) -->
+          <div id="video-placeholder" class="video-placeholder">
+            <img src="assets/studio-light.png" alt="OCSim gem5 Studio Preview" class="video-poster-img" />
+            <div class="video-overlay">
+              <div class="play-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <div class="video-status-pill">Demo Video · Recording in Progress</div>
+              <h3>OCSim End-to-End Walkthrough</h3>
+              <p>
+                A narrated walkthrough of OCSim Studio (L0–L3 causal drill-down, declarative constraint quick-fixes, SimPoint slice weighting, and live gem5 execution) will be embedded here shortly.
+              </p>
+              <div class="chapter-pills">
+                <span>00:00 · L0–L3 Causal Graph</span>
+                <span>00:35 · OCM Operators &amp; Constraints</span>
+                <span>01:10 · SimPoint Slice Selection</span>
+                <span>01:45 · Live gem5 Attribution</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract & Motivation -->
+    <section id="abstract" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">02 · Abstract &amp; Motivation</span>
+          <h2>Why Traditional Evaluation Misses Causal Backpressure</h2>
+        </div>
+
+        <div class="abstract-card">
+          <p>
+            Evaluating microarchitectural innovations in out-of-order processors is notoriously difficult due to tightly coupled, bidirectional interactions across branch prediction, front-end delivery, backend queues, and cache hierarchies. Conventional <strong>One-Factor-at-a-Time (OFAT)</strong> studies report end-to-end IPC deltas without revealing whether a component's true benefit is masked by downstream resource saturation. Conversely, single-baseline <strong>Top-Down / CPI Stack</strong> breakdowns decompose static stalls on the unmodified baseline and cannot predict how bidirectional backpressure shifts once an intervention is applied.
+          </p>
+          <p>
+            We present <strong>OCSim</strong>, an object-causal simulation framework built on gem5. OCSim models the processor as a hierarchical directed causal graph (L0–L3), locks all active <em>Confounding Objects (COs)</em> via SHA-256 configuration fingerprints, and derives controlled counterfactual and isolation experiments through five algebraic operators (<code>rep</code>, <code>ctl</code>, <code>ext</code>, <code>uext</code>, <code>ist</code>). Across full 18-slice SPEC CPU2017 <code>523.xalancbmk_r</code> evaluations, OCSim separates branch-predictor savings from L1D MSHR backpressure and reveals why global CPI shifts even when per-1000-instruction BPU savings remain nearly invariant.
+          </p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card">
+            <div class="card-tag tag-muted">Conventional Method 1</div>
+            <h3>OFAT (Control-Variable)</h3>
+            <ul>
+              <li>Reports only aggregate IPC / CPI delta.</li>
+              <li>Cannot distinguish weak component design from downstream bottleneck masking.</li>
+              <li>Ad-hoc scripts risk silent confounding drift across runs.</li>
+            </ul>
+          </article>
+          <article class="compare-card">
+            <div class="card-tag tag-muted">Conventional Method 2</div>
+            <h3>Static CPI Stack / Top-Down</h3>
+            <ul>
+              <li>Decomposes stall cycles on a single baseline execution.</li>
+              <li>Lacks interventional semantics across bidirectional feedback loops.</li>
+              <li>Cannot predict post-intervention backpressure inversions (e.g., MSHR &amp; IQ surges).</li>
+            </ul>
+          </article>
+          <article class="compare-card compare-card-highlight">
+            <div class="card-tag tag-accent">Our Approach · OCSim</div>
+            <h3>Object-Causal Simulation</h3>
+            <ul>
+              <li>Explicit L0–L3 causal graph with separated unidirectional forward &amp; backpressure edges.</li>
+              <li>Automated SHA-256 locking of all active Confounding Objects (COs) and Evaluation Conditions (EC).</li>
+              <li><code>ist(C)</code> isolation operator cleanly decouples direct benefit from downstream masking.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Causal Graph Demo -->
+    <section id="interactive-graph" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">03 · Interactive Explorer</span>
+          <h2>Hierarchical Object-Causal Graph (L0 → L3)</h2>
+          <p class="section-sub">
+            Click any module badge (<code>▸</code> / <code>▾</code>) or preset below to drill down from coarse system blocks (L1) to O3CPU pipeline stages (L2) and cache/BPU sub-objects (L3). Every bidirectional relationship is separated into distinct unidirectional arrows.
+          </p>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-toolbar">
+            <div class="preset-group" role="tablist" aria-label="Hierarchy presets">
+              <button class="pill-btn active" data-preset="l1">L1 · System Overview</button>
+              <button class="pill-btn" data-preset="l2">L2 · Core &amp; Caches</button>
+              <button class="pill-btn" data-preset="cpu">L2/L3 · Full O3 Pipeline</button>
+              <button class="pill-btn" data-preset="all">L3 · Expand All</button>
+            </div>
+            <div class="graph-legend">
+              <span><i class="swatch sw-eo"></i> Evaluation Object (EO)</span>
+              <span><i class="swatch sw-co"></i> Confounding Objects (COs)</span>
+              <span><i class="swatch sw-ao"></i> System Metric (AO)</span>
+            </div>
+          </div>
+
+          <div class="graph-stage" id="causal-stage" aria-label="Interactive OCSim causal graph"></div>
+
+          <div class="graph-footer">
+            <span id="graph-caption">Click ▸ on O3CPU or Cache Hierarchy to inspect fine-grained microarchitectural causality.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formal Operator Algebra & Constraints -->
+    <section id="operators" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">04 · Formal Model</span>
+          <h2>OCM Operator Algebra &amp; Declarative Constraints</h2>
+          <p class="section-sub">
+            Every experiment in OCSim is expressed as a composable, legality-checked intervention over the processor object catalog.
+          </p>
+        </div>
+
+        <div class="op-grid">
+          <div class="op-card">
+            <div class="op-head"><span class="op-chip chip-amber">rep</span><code>rep(A, B)</code></div>
+            <h4>Replace Implementation</h4>
+            <p>Swaps an object's microarchitectural mechanism slot (e.g., <code>TournamentBP → TAGE_SC_L_64KB</code>, or cache replacement/prefetcher policies).</p>
+          </div>
+          <div class="op-card">
+            <div class="op-head"><span class="op-chip chip-blue">ctl</span><code>ctl(A; k=v)</code></div>
+            <h4>Control Parameters</h4>
+            <p>Tunes typed numeric/enum knobs across 29+ O3CPU pipeline parameters (Fetch/Decode/Rename/IEW/LSQ/ROB) and cache geometry knobs.</p>
+          </div>
+          <div class="op-card">
+            <div class="op-head"><span class="op-chip chip-green">ext</span><code>ext(A)</code></div>
+            <h4>Introduce Object</h4>
+            <p>Instantiates optional architectural objects (such as L3 Cache or hardware prefetchers) and dynamically rewires causal edges.</p>
+          </div>
+          <div class="op-card">
+            <div class="op-head"><span class="op-chip chip-slate">uext</span><code>uext(A)</code></div>
+            <h4>Remove Object</h4>
+            <p>Removes optional objects with automatic parent-child cascading and causal bypass (e.g., absent L3 automatically rewires <code>L2 ⇄ DRAM</code>).</p>
+          </div>
+          <div class="op-card op-card-wide">
+            <div class="op-head"><span class="op-chip chip-indigo">ist</span><code>ist(C)</code></div>
+            <h4>Isolate Confounding Bottleneck</h4>
+            <p>Temporarily relieves a suspected confounding object <code>C</code> (e.g., expanding L1D capacity &amp; MSHRs, or widening ROB/IQ/LSQ) to measure whether an EO's direct performance benefit is amplified or masked by downstream backpressure.</p>
+          </div>
+          <div class="op-card op-card-wide">
+            <div class="op-head"><span class="op-chip chip-red">constraints</span><code>MustExist · CoChange · Workload</code></div>
+            <h4>Declarative Constraint Primitives &amp; Quick-Fix</h4>
+            <p>Enforces essential-component invariants (forbidding <code>uext</code> on core stages), cross-layer co-change rules with one-click quick-fixes in Studio, and workload bounds before any gem5 process launches.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three-Layer Architecture -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">05 · System Design</span>
+          <h2>Three-Layer Decoupled Architecture</h2>
+          <p class="section-sub">
+            Clean unidirectional dependencies keep the causal algebra simulator-agnostic while guaranteeing verified execution on gem5.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-layer">
+            <div class="arch-num">Layer 1</div>
+            <h3>OCM Model &amp; Algebra</h3>
+            <p class="arch-pkg"><code>ocm.core</code> · <code>ocm.catalog</code> · <code>ocm.model</code></p>
+            <ul>
+              <li>Pure-Python object registry, typed knob domains, and legality checker.</li>
+              <li>Declarative constraint primitives and active COs graph traversal.</li>
+              <li>Unified config builder shared by CLI, YAML, and Web Studio.</li>
+            </ul>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-layer">
+            <div class="arch-num">Layer 2</div>
+            <h3>Runtime &amp; Alignment Engine</h3>
+            <p class="arch-pkg"><code>ocm.exec</code> · <code>ocm.runtime</code> · <code>ocm.analysis</code></p>
+            <ul>
+              <li>Content-addressed <code>ResultStore</code> with SHA-256 COs/EC fingerprinting and resume.</li>
+              <li>Isolated checkpoint workdir protection, mandatory <code>nice -n 10</code> priority, and clean process-group teardown.</li>
+              <li>Strict common-slice SimPoint alignment preventing mismatched subset comparisons.</li>
+            </ul>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-layer">
+            <div class="arch-num">Layer 3</div>
+            <h3>gem5 Backend &amp; Visual Studio</h3>
+            <p class="arch-pkg"><code>ocm.gem5side</code> · <code>ocm.gui</code> · <code>ocm.report</code></p>
+            <ul>
+              <li>Version-adaptive gem5 v23/v24/v26 lowering with automated <code>config.json</code> post-run verification.</li>
+              <li>Zero-dependency ES Modules Web Studio with drag/zoom canvas, SimPoint Top-N selector, and persisted job recovery.</li>
+              <li>Automated SVG/Mermaid causal path and Markdown report generation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Case Study Results -->
+    <section id="results" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">06 · Empirical Case Study</span>
+          <h2>SPEC CPU2017 <code>523.xalancbmk_r</code> (Full 18 SimPoint Slices)</h2>
+          <p class="section-sub">
+            All numbers below are SimPoint-weighted measurements from verified gem5 O3CPU (<code>skylake5120t</code>, 50M warmup + 100M measure per slice) runs comparing <code>TournamentBP</code> against <code>TAGE_SC_L_64KB</code> under OCM isolation.
+          </p>
+        </div>
+
+        <div class="results-layout">
+          <div class="table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hardware Environment</th>
+                  <th>TournamentBP wCPI</th>
+                  <th>TAGE 64KB wCPI</th>
+                  <th>wCPI Δ</th>
+                  <th>Saved cyc / 1k inst</th>
+                  <th>L1D Misses (M)</th>
+                  <th>L1D MSHR Blocked</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Original System</strong><br /><small>L1D 32 KiB / 10 MSHR</small></td>
+                  <td>1.3629</td>
+                  <td>1.3266</td>
+                  <td class="num-good">−2.66%</td>
+                  <td>36.32</td>
+                  <td>11.33 → 11.30</td>
+                  <td class="num-warn">1272 → 2470 (+94.2%)</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong><code>ist(L1D)</code></strong><br /><small>L1D 256 KiB / 32 MSHR</small></td>
+                  <td>1.2504</td>
+                  <td>1.2142</td>
+                  <td class="num-good">−2.89%</td>
+                  <td>36.17</td>
+                  <td class="num-good">5.52 → 5.52 (−51.2%)</td>
+                  <td class="num-good">14.0 → 61.1 (−98.9% vs base)</td>
+                </tr>
+                <tr>
+                  <td><strong><code>ist(Backend)</code></strong><br /><small>ROB 512 · IQ 256 · LQ 192 · SQ 128</small></td>
+                  <td>1.3527</td>
+                  <td>1.3167</td>
+                  <td class="num-good">−2.66%</td>
+                  <td>35.98</td>
+                  <td>11.38 → 11.34</td>
+                  <td class="num-warn">1846 → 2851 (+54.5%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insights-grid">
+            <div class="insight-box">
+              <div class="insight-metric">−65.7%</div>
+              <h4>Conditional Branch Mispredictions</h4>
+              <p>Replacing TournamentBP with TAGE 64KB cuts conditional mispredictions by 65.7% and squashed instructions by 58.6%, improving every single one of the 18 slices.</p>
+            </div>
+            <div class="insight-box">
+              <div class="insight-metric">36.2 cyc</div>
+              <h4>Invariant BPU Savings per 1k Insts</h4>
+              <p>Across Original, <code>ist(L1D)</code>, and <code>ist(Backend)</code>, absolute BPU savings stay tightly stable (36.32 vs. 36.17 vs. 35.98 cycles/kinst), proving BPU's direct contribution is not masked by backend queues.</p>
+            </div>
+            <div class="insight-box">
+              <div class="insight-metric">−8.26%</div>
+              <h4>L1D Identified as Dominant Global Bottleneck</h4>
+              <p><code>ist(L1D)</code> alone reduces baseline wCPI by 8.26% (L1D demand misses −51.2%, MSHR stalls −98.9%), explaining why faster branch delivery in the original system amplified MSHR contention by +94.2%.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Gallery & Quick Start -->
+    <section id="studio" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">07 · Visual Workbench</span>
+          <h2>OCSim gem5 Studio &amp; Quick Start</h2>
+          <p class="section-sub">
+            Zero-dependency web studio packaged directly as an optional extra of <code>ocm-framework</code>.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="shot-card">
+            <img src="assets/studio-light.png" alt="OCSim Studio default light workspace" loading="lazy" />
+            <figcaption><strong>Light Studio Workspace</strong> — Collapsible configuration &amp; run panels, automatic L3-absent bypass (<code>L2 ⇄ DRAM</code>), and live validation.</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <img src="assets/studio-expanded.png" alt="OCSim Studio expanded O3CPU pipeline view" loading="lazy" />
+            <figcaption><strong>Full O3CPU Drill-Down</strong> — Auto-bounding-box containers spanning BPU (Cond/BTB/RAS), Fetch/Decode, and 5-stage O3 Backend (Rename/IQ/EX-WB/LSQ/ROB).</figcaption>
+          </figure>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>Quick Start</span>
+            <button class="copy-btn" data-copy-target="quickstart-code">Copy</button>
+          </div>
+          <pre id="quickstart-code"><code># Install ocm-framework with optional Studio GUI (Python import remains `import ocm`)
+git clone https://github.com/BenchCouncil/ocm-framework.git
+cd ocm-framework
+python -m pip install -e ".[gui]"
+
+# Launch OCSim Studio with explicit host paths
+ocm-gui --host 0.0.0.0 --port 8765 \
+  --gem5-bin /path/to/gem5.opt \
+  --default-ckpt-dir /path/to/checkpoints \
+  --default-store-root /path/to/ocm_gui_runs \
+  --default-browse-dir /path/to/checkpoints</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX Section -->
+    <section id="bibtex" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">08 · Citation</span>
+          <h2>BibTeX</h2>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>citation.bib</span>
+            <button class="copy-btn" data-copy-target="bibtex-code">Copy BibTeX</button>
+          </div>
+          <pre id="bibtex-code"><code>@misc{ocsim2026,
+  title     = {OCSim: An Object-Causal Simulation Framework for Processor Microarchitecture Evaluation},
+  author    = {BenchCouncil Architecture Group},
+  year      = {2026},
+  howpublished = {\url{https://github.com/BenchCouncil/ocm-framework}},
+  note      = {Open-source object-causal simulation framework for gem5}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>OCSim</strong> · Open-sourced under the <a href="LICENSE">MIT License</a> · Built on <a href="https://github.com/BenchCouncil/ocm-framework" target="_blank" rel="noopener">BenchCouncil/ocm-framework</a>.
+      </p>
+      <p class="footer-note">
+        Static academic project page — drop <code>assets/demo.mp4</code> to enable the embedded walkthrough video player automatically.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
