@@ -74,7 +74,7 @@
       </div>
 
       <p class="tldr" data-i18n-html="hero.tldr">
-        <strong>TL;DR</strong> —— 现代乱序处理器由多个紧密耦合的微架构部件构成，单一位置的性能损失会在流水线与存储层次间传播，使不同瓶颈相互遮蔽。现有的端到端对照仅汇总全局 IPC/CPI，而 Top-Down、CPI Stack 等单次观测剖析难以追踪跨部件的性能传播，容易导致根因误判。<strong>OCSim</strong> 基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>，将 gem5 处理器建模为层次化可替换对象，通过五类形式化算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）与混杂对象锁定，追踪跨部件性能传播并实现更准确的微架构瓶颈的根因归因。
+        <strong>TL;DR</strong> —— 现代乱序处理器由多个紧密耦合的微架构部件构成，单一位置的性能损失会在流水线与存储层次间传播，使不同瓶颈相互遮蔽。现有的端到端对照仅汇总全局 IPC/CPI，而 Top-Down、CPI Stack 等单次观测剖析难以追踪跨部件的性能传播，容易导致根因误判。<strong>OCSim</strong> 基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>，将 gem5 处理器建模为层次化可替换对象，通过四类可执行因果算子（<code>replace</code>、<code>exist</code>、<code>control</code>、<code>isolate</code>）与混杂对象锁定，追踪跨部件性能传播并实现更准确的微架构瓶颈的根因归因。
       </p>
     </div>
   </header>
@@ -93,7 +93,7 @@
             现代乱序处理器中，分支预测、取指译码前端、乱序后端与多级缓存紧密耦合，某一位置的性能损失会沿流水线与存储层次传播，同时改变其他部件的执行行为与可观测输出。传统的 <strong>Top-Down / CPI Stack</strong> 方法依赖单次执行的观测式周期/槽位分解，无法追踪性能影响在耦合部件间的传播：表观停顿占比高的位置未必是真正的性能根因，甚至改动某一部件还会让未改动模块的统计项发生漂移；而常规<strong>端到端对照（OFAT）</strong>仅汇总全局 IPC/CPI 差值，难以区分“部件本身收益有限”与“收益被其他瓶颈遮蔽”。
           </p>
           <p data-i18n-html="abstract.p2">
-            为此，我们提出基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>的 gem5 仿真框架 <strong>OCSim</strong>。OCSim 将处理器结构化为层次化可替换对象（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统指标（AO），在单次实验内部严格锁定全部活跃 COs 与实验条件（EC），并通过五类形式化算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）自动构造受控对照与隔离实验。在 SPEC CPU2017 三个基准（<code>541.leela_r</code>、<code>523.xalancbmk_r</code>、<code>505.mcf_r</code>，共 62 个完整 SimPoint 切片）上与 Top-Down 的正面对比表明，OCSim 有效纠正了瓶颈排序失真、粗粒度归因混叠与跨部件归因漂移三类典型误差。
+            为此，我们提出基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>的 gem5 仿真框架 <strong>OCSim</strong>。OCSim 将处理器结构化为经源码核验的层次化可替换对象因果图（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统指标（AO），在单次实验内部严格锁定全部活跃 COs 与实验条件（EC），并通过四类可执行因果算子（<code>replace</code>、<code>exist</code>、<code>control</code>、<code>isolate</code>）自动构造受控对照与隔离实验。在 SPEC CPU2017 三个基准（<code>541.leela_r</code>、<code>523.xalancbmk_r</code>、<code>505.mcf_r</code>，共 62 个完整 SimPoint 切片）上与 Top-Down 的正面对比表明，OCSim 有效纠正了瓶颈排序失真、粗粒度归因混叠与跨部件归因漂移三类典型误差。
           </p>
         </div>
 
@@ -177,31 +177,26 @@
 
         <div class="op-grid">
           <div class="op-card">
-            <div class="op-head"><span class="op-chip chip-amber">rep</span><code>rep(A, B)</code></div>
+            <div class="op-head"><span class="op-chip chip-amber">replace</span><code>rep(A, B)</code></div>
             <h4 data-i18n="ops.repTitle">替换实现</h4>
             <p data-i18n-html="ops.repDesc">替换对象的微架构实现槽位（例如 <code>TournamentBP → TAGE_SC_L_64KB</code>，或缓存替换/预取策略）。</p>
           </div>
           <div class="op-card">
-            <div class="op-head"><span class="op-chip chip-blue">ctl</span><code>ctl(A; k=v)</code></div>
+            <div class="op-head"><span class="op-chip chip-green">exist</span><code>ext / uext(A)</code></div>
+            <h4 data-i18n="ops.existTitle">存在性引入与移除</h4>
+            <p data-i18n-html="ops.existDesc">启用（<code>ext</code>）或移除（<code>uext</code>）可选部件（如 L3 Cache、硬件预取器），自动级联子对象并重连旁路边（如 <code>L2 ⇄ DRAM</code>）。</p>
+          </div>
+          <div class="op-card">
+            <div class="op-head"><span class="op-chip chip-blue">control</span><code>ctl(A; k=v)</code></div>
             <h4 data-i18n="ops.ctlTitle">控制参数</h4>
             <p data-i18n="ops.ctlDesc">精确调节 29+ 项带类型校验的 O3CPU 流水线参数（Fetch/Decode/Rename/IQ/EX-WB/LSQ/ROB）与各级缓存几何参数。</p>
           </div>
           <div class="op-card">
-            <div class="op-head"><span class="op-chip chip-green">ext</span><code>ext(A)</code></div>
-            <h4 data-i18n="ops.extTitle">引入对象</h4>
-            <p data-i18n="ops.extDesc">启用可选体系结构部件（如 L3 Cache 或硬件预取器），并动态重连因果图中的相关边。</p>
-          </div>
-          <div class="op-card">
-            <div class="op-head"><span class="op-chip chip-slate">uext</span><code>uext(A)</code></div>
-            <h4 data-i18n="ops.uextTitle">移除对象</h4>
-            <p data-i18n-html="ops.uextDesc">移除可选对象并自动级联清理子对象与重连旁路边（如移除 L3 后自动切换为 <code>L2 ⇄ DRAM</code> 直连）。</p>
-          </div>
-          <div class="op-card op-card-wide">
-            <div class="op-head"><span class="op-chip chip-indigo">ist</span><code>ist(C)</code></div>
+            <div class="op-head"><span class="op-chip chip-indigo">isolate</span><code>ist(C)</code></div>
             <h4 data-i18n="ops.istTitle">隔离混杂瓶颈</h4>
-            <p data-i18n-html="ops.istDesc">对疑似混杂对象 <code>C</code> 施加资源扩容或理想化隔离（如扩容 L1D 与 MSHR，或扩宽 ROB/IQ/LSQ），定量检验 EO 的直接性能收益是否被下游背压遮蔽或放大。</p>
+            <p data-i18n-html="ops.istDesc">对疑似混杂对象 <code>C</code> 施加资源扩容或理想化隔离（如扩容 L1D/MSHR 或 ROB/IQ/LSQ），定量检验 EO 收益是否被遮蔽或重叠。</p>
           </div>
-          <div class="op-card op-card-wide">
+          <div class="op-card op-card-full">
             <div class="op-head"><span class="op-chip chip-red">constraints</span><code>MustExist · CoChange · ParamInvariant · Workload</code></div>
             <h4 data-i18n="ops.conTitle">声明式约束原语与一键修复</h4>
             <p data-i18n-html="ops.conDesc">在启动 gem5 前统一校验核心部件必需存在性（禁止 <code>uext</code> 必需流水级）、跨层共变依赖（Studio 支持一键补齐）、跨级参数硬件不变量与负载指令数边界。</p>
@@ -224,7 +219,7 @@
         <div class="arch-grid">
           <div class="arch-layer">
             <div class="arch-num" data-i18n="arch.l1Num">第 1 层</div>
-            <h3 data-i18n="arch.l1Title">OCM 模型与算子代数</h3>
+            <h3 data-i18n="arch.l1Title">Model Frontend（模型前端）</h3>
             <p class="arch-pkg"><code>ocm.core</code> · <code>ocm.catalog</code> · <code>ocm.model</code></p>
             <ul>
               <li data-i18n="arch.l1Li1">纯 Python 对象目录、强类型参数域、逻辑流水级子对象与合法性校验器。</li>
@@ -235,7 +230,7 @@
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-layer">
             <div class="arch-num" data-i18n="arch.l2Num">第 2 层</div>
-            <h3 data-i18n="arch.l2Title">运行时与切片对齐引擎</h3>
+            <h3 data-i18n="arch.l2Title">Interface Layer（接口与调度层）</h3>
             <p class="arch-pkg"><code>ocm.exec</code> · <code>ocm.runtime</code> · <code>ocm.analysis</code></p>
             <ul>
               <li data-i18n-html="arch.l2Li1">内容寻址的 <code>ResultStore</code>，按配置指纹自动去重与断点续跑。</li>
@@ -246,7 +241,7 @@
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-layer">
             <div class="arch-num" data-i18n="arch.l3Num">第 3 层</div>
-            <h3 data-i18n="arch.l3Title">gem5 后端与可视化工作台</h3>
+            <h3 data-i18n="arch.l3Title">Simulation Backend（仿真后端）</h3>
             <p class="arch-pkg"><code>ocm.gem5side</code> · <code>ocm.gui</code> · <code>ocm.report</code></p>
             <ul>
               <li data-i18n-html="arch.l3Li1">自适应 gem5 v23/v24/v26 降级生成与运行后 <code>config.json</code> 自动核验。</li>

@@ -413,6 +413,7 @@ code {
   box-shadow: var(--shadow-sm);
 }
 .op-card-wide { grid-column: span 2; }
+.op-card-full { grid-column: 1 / -1; }
 .op-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .op-head code { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
 .op-chip {
@@ -586,6 +587,7 @@ code {
   .compare-grid, .insights-grid, .gallery-grid { grid-template-columns: 1fr; }
   .op-grid { grid-template-columns: repeat(2, 1fr); }
   .op-card-wide { grid-column: span 2; }
+.op-card-full { grid-column: 1 / -1; }
   .arch-grid { grid-template-columns: 1fr; }
   .arch-arrow { transform: rotate(90deg); height: 22px; }
   .nav-links { display: none; }
