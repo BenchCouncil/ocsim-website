@@ -74,7 +74,7 @@
       </div>
 
       <p class="tldr" data-i18n-html="hero.tldr">
-        <strong>核心思路</strong> —— 现代乱序处理器由多个紧密耦合的微架构部件构成，单一位置的性能损失会在流水线与存储层次间传播，使不同瓶颈相互遮蔽。现有的端到端对照仅汇总全局 IPC/CPI，而 Top-Down、CPI Stack 等单次观测剖析难以追踪跨部件的性能传播，容易导致根因误判。<strong>OCSim</strong> 基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>，将 gem5 处理器建模为层次化可替换对象，通过五类形式化算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）与混杂对象锁定，追踪跨部件性能传播并实现更准确的微架构瓶颈的根因归因。
+        <strong>TL;DR</strong> —— 现代乱序处理器由多个紧密耦合的微架构部件构成，单一位置的性能损失会在流水线与存储层次间传播，使不同瓶颈相互遮蔽。现有的端到端对照仅汇总全局 IPC/CPI，而 Top-Down、CPI Stack 等单次观测剖析难以追踪跨部件的性能传播，容易导致根因误判。<strong>OCSim</strong> 基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>，将 gem5 处理器建模为层次化可替换对象，通过五类形式化算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）与混杂对象锁定，追踪跨部件性能传播并实现更准确的微架构瓶颈的根因归因。
       </p>
     </div>
   </header>
