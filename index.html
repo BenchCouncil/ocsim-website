@@ -31,7 +31,7 @@
         <a href="#architecture" data-i18n="nav.arch">系统架构</a>
         <a href="#results" data-i18n="nav.results">实证案例</a>
         <a href="#bibtex" data-i18n="nav.bibtex">引用</a>
-        <a href="#demo" data-i18n="nav.demo">演示视频</a>
+        <!-- <a href="#demo" data-i18n="nav.demo">演示视频</a> -->
         <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
       </div>
     </div>
@@ -55,10 +55,12 @@
       </div>
 
       <div class="cta-row">
+        <!-- 演示视频录制完成后取消注释恢复
         <a class="btn btn-primary" href="#demo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <span data-i18n="hero.ctaDemo">观看演示</span>
         </a>
+        -->
         <a class="btn btn-dark" href="https://github.com/BenchCouncil/ocm-framework" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
           <span data-i18n="hero.ctaCode">代码仓库 (GitHub)</span>
@@ -442,7 +444,7 @@ ocm-gui --host 0.0.0.0 --port 8765 \
       </div>
     </section>
 
-    <!-- Demo Video Section -->
+    <!-- Demo Video Section（演示视频录制完成后取消注释恢复）
     <section id="demo" class="section section-tinted">
       <div class="container">
         <div class="section-head">
@@ -454,12 +456,10 @@ ocm-gui --host 0.0.0.0 --port 8765 \
         </div>
 
         <div class="video-shell" id="video-shell">
-          <!-- Automatically activates when assets/demo.mp4 is placed in the repository -->
           <video id="demo-video" class="demo-video" controls playsinline preload="metadata" poster="assets/studio-light.png" hidden>
             <source src="assets/demo.mp4" type="video/mp4" />
           </video>
 
-          <!-- Clean Coming-Soon Stage (shown until assets/demo.mp4 is added) -->
           <div id="video-placeholder" class="video-placeholder">
             <img src="assets/studio-light.png" alt="OCSim gem5 Studio Preview" class="video-poster-img" />
             <div class="video-overlay">
@@ -482,6 +482,7 @@ ocm-gui --host 0.0.0.0 --port 8765 \
         </div>
       </div>
     </section>
+    -->
   </main>
 
   <footer class="footer">
@@ -489,9 +490,9 @@ ocm-gui --host 0.0.0.0 --port 8765 \
       <p data-i18n-html="footer.main">
         <strong>OCSim</strong> · 基于 <a href="LICENSE">MIT 许可证</a> 开源 · 代码托管于 <a href="https://github.com/BenchCouncil/ocm-framework" target="_blank" rel="noopener">BenchCouncil/ocm-framework</a>。
       </p>
-      <p class="footer-note" data-i18n-html="footer.note">
+      <!-- <p class="footer-note" data-i18n-html="footer.note">
         纯静态学术项目主页 —— 放入 <code>assets/demo.mp4</code> 即可自动启用内嵌演示视频播放器。
-      </p>
+      </p> -->
     </div>
   </footer>
 
