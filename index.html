@@ -93,7 +93,7 @@
             现代乱序处理器中，分支预测、取指译码前端、乱序后端与多级缓存紧密耦合，某一位置的性能损失会沿流水线与存储层次传播，同时改变其他部件的执行行为与可观测输出。传统的 <strong>Top-Down / CPI Stack</strong> 方法依赖单次执行的观测式周期/槽位分解，无法追踪性能影响在耦合部件间的传播：表观停顿占比高的位置未必是真正的性能根因，甚至改动某一部件还会让未改动模块的统计项发生漂移；而常规<strong>端到端对照（OFAT）</strong>仅汇总全局 IPC/CPI 差值，难以区分“部件本身收益有限”与“收益被其他瓶颈遮蔽”。
           </p>
           <p data-i18n-html="abstract.p2">
-            为此，我们提出基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>的 gem5 仿真框架 <strong>OCSim</strong>。OCSim 将处理器结构化为层次化可替换对象（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统指标（AO），在单次实验内部严格锁定全部活跃 COs 与实验条件（EC），并通过五类形式化算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）自动构造受控对照与隔离实验。在 SPEC CPU2017 三个基准（<code>541.leela_r</code>、<code>523.xalancbmk_r</code>、<code>505.mcf_r</code>，共 62 个完整 SimPoint 切片）上与 Top-Down 的正面对比表明，OCSim 有效纠正了主次倒挂、同桶混装与幽灵归因三类典型误判。
+            为此，我们提出基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>的 gem5 仿真框架 <strong>OCSim</strong>。OCSim 将处理器结构化为层次化可替换对象（L0–L3），显式区分评价对象（EO）、混杂对象（COs）与系统指标（AO），在单次实验内部严格锁定全部活跃 COs 与实验条件（EC），并通过五类形式化算子（<code>rep</code>、<code>ctl</code>、<code>ext</code>、<code>uext</code>、<code>ist</code>）自动构造受控对照与隔离实验。在 SPEC CPU2017 三个基准（<code>541.leela_r</code>、<code>523.xalancbmk_r</code>、<code>505.mcf_r</code>，共 62 个完整 SimPoint 切片）上与 Top-Down 的正面对比表明，OCSim 有效纠正了瓶颈排序失真、粗粒度归因混叠与跨部件归因漂移三类典型误差。
           </p>
         </div>
 
@@ -103,8 +103,8 @@
             <h3 data-i18n="cmp.c1Title">Top-Down / CPI Stack 单次观测剖析</h3>
             <ul>
               <li data-i18n="cmp.c1Li1">依赖未改动基线的单次观测式周期/槽位记账，无法追踪跨部件性能传播。</li>
-              <li data-i18n="cmp.c1Li2">容易出现主次倒挂与同桶混装（如将 L1D 与核心队列全归入 Backend Bound）。</li>
-              <li data-i18n="cmp.c1Li3">改动某一部件常导致未改动模块计数漂移，产生“幽灵归因”。</li>
+              <li data-i18n="cmp.c1Li2">容易出现瓶颈排序失真与粗粒度归因混叠（如将 L1D 与核心队列全归入 Backend Bound）。</li>
+              <li data-i18n="cmp.c1Li3">改动某一部件常导致未改动模块计数偏移，产生跨部件归因漂移。</li>
             </ul>
           </article>
           <article class="compare-card">
@@ -285,7 +285,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td rowspan="3"><strong><code>541.leela_r</code></strong><br /><small data-i18n="res.s541">19/19 片 · 主次倒挂</small></td>
+                  <td rowspan="3"><strong><code>541.leela_r</code></strong><br /><small data-i18n="res.s541">19/19 片 · 排序失真</small></td>
                   <td rowspan="3" data-i18n-html="res.td541">Backend <strong>43.2%</strong><br /><small>Bad Spec 18.9%<br />Frontend 20.2%</small></td>
                   <td data-i18n="res.envOrig">原系统</td>
                   <td>1.4090</td>
@@ -308,7 +308,7 @@
                   <td>+0.04</td>
                 </tr>
                 <tr>
-                  <td rowspan="3"><strong><code>523.xalancbmk_r</code></strong><br /><small data-i18n="res.s523">18/18 片 · 同桶混装</small></td>
+                  <td rowspan="3"><strong><code>523.xalancbmk_r</code></strong><br /><small data-i18n="res.s523">18/18 片 · 归因混叠</small></td>
                   <td rowspan="3" data-i18n-html="res.td523">Backend <strong>50.7%</strong><br /><small>Bad Spec 14.4%<br />Frontend 16.5%</small></td>
                   <td data-i18n="res.envOrig">原系统</td>
                   <td>1.3629</td>
@@ -331,7 +331,7 @@
                   <td>−0.15</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td rowspan="3"><strong><code>505.mcf_r</code></strong><br /><small data-i18n="res.s505">25/25 片 · 幽灵归因</small></td>
+                  <td rowspan="3"><strong><code>505.mcf_r</code></strong><br /><small data-i18n="res.s505">25/25 片 · 归因漂移</small></td>
                   <td rowspan="3" data-i18n-html="res.td505">Backend <strong>41.7%</strong><br /><small>Bad Spec 21.1%<br />Frontend 20.7%</small></td>
                   <td data-i18n="res.envOrig">原系统</td>
                   <td>1.5182</td>
@@ -360,17 +360,17 @@
           <div class="insights-grid">
             <div class="insight-box">
               <div class="insight-metric">27.8×</div>
-              <h4 data-i18n="res.i1Title">541：纠正 Top-Down 主次倒挂</h4>
+              <h4 data-i18n="res.i1Title">541：纠正 Top-Down 瓶颈排序失真</h4>
               <p data-i18n-html="res.i1Desc">Top-Down 报 <code>Backend Bound</code> 达 43.2%（Bad Spec 的 2.3 倍），但 OCSim 实测 <code>ist(Backend)</code> 仅降 0.21%，<code>rep(BPU)</code> 降 5.71%（<strong>27.8 倍</strong>），且换 TAGE 后 Top-Down 的 Backend 占比反涨至 45.8%。</p>
             </div>
             <div class="insight-box">
               <div class="insight-metric">11×</div>
-              <h4 data-i18n="res.i2Title">523：拆开同桶混装与分母假象</h4>
+              <h4 data-i18n="res.i2Title">523：拆解粗粒度归因混叠与分母假象</h4>
               <p data-i18n-html="res.i2Desc">Top-Down 将核心队列与 L1D 全塞入 50.7% Backend Bound；OCSim 实测 <code>ist(L1D)</code>（−8.26%）收益是 <code>ist(Backend)</code>（−0.75%）的 <strong>11 倍</strong>，同时戳穿 BPU 相对降幅因分母变小虚涨（−2.66%→−2.89%，绝对节省 36.32→36.17 恒定）的假象。</p>
             </div>
             <div class="insight-box">
               <div class="insight-metric">+1.69 / −2.10</div>
-              <h4 data-i18n="res.i3Title">505：纠正幽灵归因并拆出双向交互</h4>
+              <h4 data-i18n="res.i3Title">505：纠正跨部件归因漂移并拆出双向交互</h4>
               <p data-i18n-html="res.i3Desc">不动 BPU 仅扩后端，Top-Down 的 Bad Spec 凭空涨 +0.0165 CPI；仅扩 L1D 反而降 −0.0163 CPI。OCSim 隔离对照将两者准确拆分为后端遮蔽（<strong>+1.69</strong>，LOO 全正）与 L1D 错误路径重叠（<strong>−2.10</strong>，LOO 全负）。</p>
             </div>
           </div>
