@@ -74,7 +74,7 @@
       </div>
 
       <p class="tldr" data-i18n-html="hero.tldr">
-        <strong>TL;DR</strong> —— 现代乱序处理器由多个紧密耦合的微架构部件构成，单一位置的性能损失会在流水线与存储层次间传播，使不同瓶颈相互遮蔽。现有的端到端对照仅汇总全局 IPC/CPI，而 Top-Down、CPI Stack 等单次观测剖析难以追踪跨部件的性能传播，容易导致根因误判。<strong>OCSim</strong> 基于源自<em>评价学（Evaluatology）</em>的<em>对象因果模型（OCM）</em>，将 gem5 处理器建模为层次化可替换对象，通过四类可执行因果算子（<code>replace</code>、<code>exist</code>、<code>control</code>、<code>isolate</code>）识别并控制混杂对象（COs），追踪跨部件性能传播并实现更准确的微架构瓶颈根因归因。
+        <strong>TL;DR</strong> —— gem5 是社区广泛使用的处理器设计验证仿真平台，但现代乱序处理器各部件紧密耦合，单一位置的性能损失会沿流水线与存储层次传播并相互交织；传统的端到端与单次观测分析（如 Top-Down）难以追踪跨部件传播，容易导致根因误判。我们提出基于 gem5 的对象因果仿真框架 <strong>OCSim</strong>，将黑盒仿真转化为受控的因果推断：构建经源码核验的多层次对象因果模型（OCM，从粗粒度 <code>.cc</code> 流水级按需下钻至模块内部），替代冗杂的计数器变量图；定义四类可执行因果算子（<code>replace</code>、<code>exist</code>、<code>control</code>、<code>isolate</code>）自动识别并控制混杂对象；依托三层架构（<code>Model Frontend</code>、<code>Interface Layer</code>、<code>Simulation Backend</code>）将干预编译为配对的 SimPoint 仿真、配置核验与因果归因。
       </p>
     </div>
   </header>
